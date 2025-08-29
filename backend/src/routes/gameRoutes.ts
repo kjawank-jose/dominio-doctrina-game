@@ -15,6 +15,9 @@ router.get("/games/complete-phrase", GameController.completePhrase);
 // Juego 4: Ordena la frase
 router.get("/games/order-phrase", GameController.orderPhrase);
 
+// Juego 5: Identificando a las autoridades generales
+router.get("/games/identify-authority", GameController.identifyAuthority);
+
 // Verificar respuesta
 router.post("/games/check-answer", GameController.checkAnswer);
 

@@ -9,6 +9,8 @@ import { createConnection } from "typeorm";
 import userRoutes from "./routes/userRoutes";
 import scriptureRoutes from "./routes/scriptureRoutes";
 import gameRoutes from "./routes/gameRoutes";
+import { Authority } from "./models/Authority";
+import { authorityData } from "./utils/authorityData";
 
 // Configurar variables de entorno
 dotenv.config();
@@ -19,6 +21,7 @@ const PORT = process.env.PORT || 3001;
 // Middlewares
 app.use(cors());
 app.use(express.json());
+app.use('/images', express.static('public/images'));
 
 app.use((req, res, next) => {
     console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
@@ -57,6 +60,13 @@ createConnection()
         console.log("✅ 100 escrituras insertadas");
     }
     
+    const authorityRepository = getRepository(Authority);
+    const authorityCount = await authorityRepository.count();
+    if (authorityCount === 0) {
+    await authorityRepository.save(authorityData);
+    console.log("✅ 18 autoridades insertadas");
+    }
+
     // Iniciar servidor
     app.listen(PORT, () => {
       console.log(`🎮 Servidor ejecutándose en http://localhost:${PORT}`);

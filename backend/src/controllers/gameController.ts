@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { getRepository } from "typeorm";
 import { Scripture } from "../models/Scripture";
+import { Authority } from "../models/Authority";
+import { authorityData } from "../utils/authorityData";
 
 export class GameController {
 
@@ -8,25 +10,20 @@ export class GameController {
     static chooseKeyPhrase = async (req: Request, res: Response) => {
         try {
             const scriptureRepository = getRepository(Scripture);
-            
-            // 1. Obtener escritura aleatoria
             const scriptures = await scriptureRepository.find();
             const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
             
-            // 2. Obtener 4 opciones incorrectas aleatorias
             const wrongOptions = scriptures
                 .filter(s => s.id !== randomScripture.id)
                 .sort(() => Math.random() - 0.5)
                 .slice(0, 4)
                 .map(s => s.key_phrase);
             
-            // 3. Mezclar opciones (1 correcta + 4 incorrectas)
             const allOptions = [
                 randomScripture.key_phrase,
                 ...wrongOptions
             ].sort(() => Math.random() - 0.5);
             
-            // 4. Devoler pregunta
             res.json({
                 gameType: "choose_key_phrase",
                 reference: randomScripture.reference,
@@ -45,25 +42,20 @@ export class GameController {
     static chooseReference = async (req: Request, res: Response) => {
         try {
             const scriptureRepository = getRepository(Scripture);
-            
-            // 1. Obtener escritura aleatoria
             const scriptures = await scriptureRepository.find();
             const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
             
-            // 2. Obtener 4 opciones incorrectas aleatorias
             const wrongOptions = scriptures
                 .filter(s => s.id !== randomScripture.id)
                 .sort(() => Math.random() - 0.5)
                 .slice(0, 4)
                 .map(s => s.reference);
             
-            // 3. Mezclar opciones
             const allOptions = [
                 randomScripture.reference,
                 ...wrongOptions
             ].sort(() => Math.random() - 0.5);
             
-            // 4. Devoler pregunta
             res.json({
                 gameType: "choose_reference",
                 keyPhrase: randomScripture.key_phrase,
@@ -79,127 +71,181 @@ export class GameController {
     }
 
     // Juego 3: Completa la frase
-static completePhrase = async (req: Request, res: Response) => {
-    try {
-        const scriptureRepository = getRepository(Scripture);
-        const scriptures = await scriptureRepository.find();
-        const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
-        
-        // Crear frase con palabras faltantes (máximo 3 palabras)
-        const words = randomScripture.full_text.split(' ');
-        const wordsToHide = Math.min(3, Math.floor(words.length * 0.3)); // 30% de las palabras
-        
-        const hiddenIndices: number[] = [];
-        while (hiddenIndices.length < wordsToHide) {
-            const randomIndex = Math.floor(Math.random() * words.length);
-            if (!hiddenIndices.includes(randomIndex) && words[randomIndex].length > 3) {
-                hiddenIndices.push(randomIndex);
+    static completePhrase = async (req: Request, res: Response) => {
+        try {
+            const scriptureRepository = getRepository(Scripture);
+            const scriptures = await scriptureRepository.find();
+            const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
+            
+            const words = randomScripture.full_text.split(' ');
+            const wordsToHide = Math.min(3, Math.floor(words.length * 0.3));
+            
+            const hiddenIndices: number[] = [];
+            while (hiddenIndices.length < wordsToHide) {
+                const randomIndex = Math.floor(Math.random() * words.length);
+                if (!hiddenIndices.includes(randomIndex) && words[randomIndex].length > 3) {
+                    hiddenIndices.push(randomIndex);
+                }
             }
+            
+            const phraseWithGaps = words.map((word, index) => 
+                hiddenIndices.includes(index) ? '________' : word
+            ).join(' ');
+            
+            const correctAnswers = hiddenIndices.map(index => words[index]);
+            
+            res.json({
+                gameType: "complete_phrase",
+                phrase: phraseWithGaps,
+                correctAnswers: correctAnswers,
+                scriptureId: randomScripture.id,
+                reference: randomScripture.reference
+            });
+            
+        } catch (error) {
+            console.error("Error en juego completePhrase:", error);
+            res.status(500).json({ error: "Error interno del servidor" });
         }
-        
-        const phraseWithGaps = words.map((word, index) => 
-            hiddenIndices.includes(index) ? '________' : word
-        ).join(' ');
-        
-        const correctAnswers = hiddenIndices.map(index => words[index]);
-        
-        res.json({
-            gameType: "complete_phrase",
-            phrase: phraseWithGaps,
-            correctAnswers: correctAnswers,
-            scriptureId: randomScripture.id,
-            reference: randomScripture.reference
-        });
-        
-    } catch (error) {
-        console.error("Error en juego completePhrase:", error);
-        res.status(500).json({ error: "Error interno del servidor" });
     }
-}
 
-// Juego 4: Ordena la frase
-static orderPhrase = async (req: Request, res: Response) => {
-    try {
-        const scriptureRepository = getRepository(Scripture);
-        const scriptures = await scriptureRepository.find();
-        const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
-        
-        // Dividir la frase en palabras y mezclarlas
-        const words = randomScripture.full_text.split(' ');
-        const shuffledWords = [...words].sort(() => Math.random() - 0.5);
-        
-        res.json({
-            gameType: "order_phrase",
-            shuffledWords: shuffledWords,
-            correctOrder: words,
-            scriptureId: randomScripture.id,
-            reference: randomScripture.reference
-        });
-        
-    } catch (error) {
-        console.error("Error en juego orderPhrase:", error);
-        res.status(500).json({ error: "Error interno del servidor" });
+    // Juego 4: Ordena la frase
+    static orderPhrase = async (req: Request, res: Response) => {
+        try {
+            const scriptureRepository = getRepository(Scripture);
+            const scriptures = await scriptureRepository.find();
+            const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
+            
+            const words = randomScripture.full_text.split(' ');
+            const shuffledWords = [...words].sort(() => Math.random() - 0.5);
+            
+            res.json({
+                gameType: "order_phrase",
+                shuffledWords: shuffledWords,
+                correctOrder: words,
+                scriptureId: randomScripture.id,
+                reference: randomScripture.reference
+            });
+            
+        } catch (error) {
+            console.error("Error en juego orderPhrase:", error);
+            res.status(500).json({ error: "Error interno del servidor" });
+        }
     }
-}
 
-// Actualizar el método checkAnswer para los nuevos juegos
-static checkAnswer = async (req: Request, res: Response) => {
-    try {
-        const { scriptureId, userAnswer, gameType } = req.body;
-        
-        const scriptureRepository = getRepository(Scripture);
-        const scripture = await scriptureRepository.findOne({ where: { id: scriptureId } });
-        
-        if (!scripture) {
-            return res.status(404).json({ error: "Escritura no encontrada" });
+    // Juego 5: Identifica a la autoridad
+    static identifyAuthority = async (req: Request, res: Response) => {
+        try {
+            const authorityRepository = getRepository(Authority);
+            const authorities = await authorityRepository.find();
+            
+            const randomAuthority = authorities[Math.floor(Math.random() * authorities.length)];
+            
+            const wrongOptions = authorities
+                .filter(a => a.id !== randomAuthority.id)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 4)
+                .map(a => a.name);
+            
+            const allOptions = [
+                randomAuthority.name,
+                ...wrongOptions
+            ].sort(() => Math.random() - 0.5);
+            
+            randomAuthority.timesShown += 1;
+            await authorityRepository.save(randomAuthority);
+            
+            res.json({
+                gameType: "identify_authority",
+                imageUrl: randomAuthority.imageUrl,
+                options: allOptions,
+                correctAnswer: randomAuthority.name,
+                authorityId: randomAuthority.id,
+                calling: randomAuthority.calling
+            });
+            
+        } catch (error) {
+            console.error("Error en juego identifyAuthority:", error);
+            res.status(500).json({ error: "Error interno del servidor" });
         }
-        
-        let isCorrect = false;
-        
-        switch (gameType) {
-            case "choose_key_phrase":
-                isCorrect = userAnswer === scripture.key_phrase;
-                break;
-            case "choose_reference":
-                isCorrect = userAnswer === scripture.reference;
-                break;
-            case "complete_phrase":
-                // userAnswer es un array de palabras [palabra1, palabra2, ...]
-                isCorrect = Array.isArray(userAnswer) && 
-                           userAnswer.length > 0 &&
-                           userAnswer.every((word, index) => 
-                               scripture.full_text.includes(word));
-                break;
-            case "order_phrase":
-                // userAnswer es un array de palabras en el orden del usuario
-                isCorrect = Array.isArray(userAnswer) && 
-                           userAnswer.join(' ') === scripture.full_text;
-                break;
-            default:
-                return res.status(400).json({ error: "Tipo de juego no válido" });
-        }
-        
-        // Actualizar estadísticas
-        if (isCorrect) {
-            scripture.correct_answers += 1;
-        }
-        scripture.times_shown += 1;
-        await scriptureRepository.save(scripture);
-        
-        res.json({
-            isCorrect,
-            correctAnswer: gameType === "choose_key_phrase" ? scripture.key_phrase :
-                          gameType === "choose_reference" ? scripture.reference :
-                          gameType === "complete_phrase" ? "Verificar palabras" :
-                          scripture.full_text,
-            fullText: scripture.full_text,
-            message: isCorrect ? "✅ ¡Correcto!" : "❌ Incorrecto"
-        });
-        
-    } catch (error) {
-        console.error("Error verificando respuesta:", error);
-        res.status(500).json({ error: "Error interno del servidor" });
     }
-}
 
+    // Verificar respuesta
+    static checkAnswer = async (req: Request, res: Response) => {
+        try {
+            const { scriptureId, userAnswer, gameType, authorityId } = req.body;
+            
+            let isCorrect = false;
+            let correctAnswer = "";
+            let fullText = "";
+            
+            switch (gameType) {
+                case "choose_key_phrase":
+                case "choose_reference":
+                case "complete_phrase":
+                case "order_phrase":
+                    const scriptureRepository = getRepository(Scripture);
+                    const scripture = await scriptureRepository.findOne({ where: { id: scriptureId } });
+                    
+                    if (!scripture) {
+                        return res.status(404).json({ error: "Escritura no encontrada" });
+                    }
+                    
+                    if (gameType === "choose_key_phrase") {
+                        isCorrect = userAnswer === scripture.key_phrase;
+                        correctAnswer = scripture.key_phrase;
+                    } else if (gameType === "choose_reference") {
+                        isCorrect = userAnswer === scripture.reference;
+                        correctAnswer = scripture.reference;
+                    } else if (gameType === "complete_phrase") {
+                        isCorrect = Array.isArray(userAnswer) && userAnswer.every(word => scripture.full_text.includes(word));
+                        correctAnswer = "Verificar palabras";
+                    } else if (gameType === "order_phrase") {
+                        isCorrect = Array.isArray(userAnswer) && userAnswer.join(' ') === scripture.full_text;
+                        correctAnswer = scripture.full_text;
+                    }
+                    
+                    fullText = scripture.full_text;
+                    
+                    if (isCorrect) {
+                        scripture.correct_answers += 1;
+                    }
+                    scripture.times_shown += 1;
+                    await scriptureRepository.save(scripture);
+                    break;
+                
+                case "identify_authority":
+                    const authorityRepository = getRepository(Authority);
+                    const authority = await authorityRepository.findOne({ where: { id: authorityId } });
+                    
+                    if (!authority) {
+                        return res.status(404).json({ error: "Autoridad no encontrada" });
+                    }
+                    
+                    isCorrect = userAnswer === authority.name;
+                    correctAnswer = authority.name;
+                    fullText = authority.calling;
+                    
+                    if (isCorrect) {
+                        authority.correctAnswers += 1;
+                    }
+                    authority.timesShown += 1;
+                    await authorityRepository.save(authority);
+                    break;
+                
+                default:
+                    return res.status(400).json({ error: "Tipo de juego no válido" });
+            }
+            
+            res.json({
+                isCorrect,
+                correctAnswer,
+                fullText,
+                message: isCorrect ? "✅ ¡Correcto!" : "❌ Incorrecto"
+            });
+            
+        } catch (error) {
+            console.error("Error verificando respuesta:", error);
+            res.status(500).json({ error: "Error interno del servidor" });
+        }
+    }
 }

@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
 import { getRepository } from "typeorm";
 import { User } from "../models/User";
-import { AuthUtils } from "../utils/AuthUtils"; // ❌ FALTABA IMPORTAR
+import { AuthUtils } from "../utils/authUtils"; // ❌ FALTABA IMPORTAR
 
 export class UserController {
     
     // Registrar nuevo usuario
-    static register = async (req: Request, res: Response) => {
+    static register = async (req: Request, res: Response) => { 
         try {
             const userRepository = getRepository(User);
             const { username, password, years_in_seminary, ward, stake, teacher_name } = req.body;
