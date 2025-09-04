@@ -165,4 +165,40 @@ export class UserController {
             res.status(500).json({ error: "Error interno del servidor" });
         }
     }
+
+    // ✅ Obtener usuario logueado
+    static getMe = async (req: Request, res: Response) => {
+        try {
+            // Aquí deberías extraer el token del header y validarlo
+            // Por ahora simulamos el usuario con id 1
+            const userRepository = getRepository(User);
+            const user = await userRepository.findOne({ where: { id: 1 } });
+            if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+            res.json({
+                id: user.id,
+                username: user.username,
+                score: user.total_score || 0,
+            });
+        } catch {
+            res.status(500).json({ error: 'Error al obtener usuario' });
+        }
+    }
+
+    // ✅ Sumar puntos al usuario
+    static addScore = async (req: Request, res: Response) => {
+        try {
+            const { userId, points } = req.body;
+            if (!userId || typeof points !== 'number') {
+                return res.status(400).json({ error: 'Datos inválidos' });
+            }
+            const userRepository = getRepository(User);
+            const user = await userRepository.findOne({ where: { id: userId } });
+            if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+            user.total_score = (user.total_score || 0) + points;
+            await userRepository.save(user);
+            res.json({ newScore: user.total_score });
+        } catch {
+            res.status(500).json({ error: 'Error al actualizar puntaje' });
+        }
+    }
 }

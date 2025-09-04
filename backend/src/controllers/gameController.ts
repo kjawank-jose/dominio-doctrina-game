@@ -70,43 +70,64 @@ export class GameController {
         }
     }
 
-    // Juego 3: Completa la frase
-    static completePhrase = async (req: Request, res: Response) => {
-        try {
-            const scriptureRepository = getRepository(Scripture);
-            const scriptures = await scriptureRepository.find();
-            const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
-            
-            const words = randomScripture.full_text.split(' ');
-            const wordsToHide = Math.min(3, Math.floor(words.length * 0.3));
-            
-            const hiddenIndices: number[] = [];
-            while (hiddenIndices.length < wordsToHide) {
-                const randomIndex = Math.floor(Math.random() * words.length);
-                if (!hiddenIndices.includes(randomIndex) && words[randomIndex].length > 3) {
-                    hiddenIndices.push(randomIndex);
-                }
+    // Juego 3: Completa la frase (mejorado)
+static completePhrase = async (req: Request, res: Response) => {
+    try {
+        const scriptureRepository = getRepository(Scripture);
+        const scriptures = await scriptureRepository.find();
+        const randomScripture = scriptures[Math.floor(Math.random() * scriptures.length)];
+
+        const words = randomScripture.full_text.split(' ');
+
+        // Determinar cantidad de palabras a ocultar según longitud del texto
+        const hideRatio = Math.min(0.5, Math.max(0.3, words.length / 100)); // entre 30% y 50%
+        const wordsToHide = Math.max(3, Math.floor(words.length * hideRatio));
+
+        const hiddenIndices: number[] = [];
+        const minDistance = 2; // Evitar palabras consecutivas
+
+        // Crear lista de índices candidatos que tengan más de 3 caracteres
+        const candidates = words.map((w, i) => (w.length > 3 ? i : -1)).filter(i => i !== -1);
+
+        // Barajar índices candidatos
+        const shuffled = candidates.sort(() => Math.random() - 0.5);
+
+        // Seleccionar palabras para ocultar respetando distancia mínima
+        for (const idx of shuffled) {
+            if (hiddenIndices.length >= wordsToHide) break;
+            if (!hiddenIndices.some(i => Math.abs(i - idx) < minDistance)) {
+                hiddenIndices.push(idx);
             }
-            
-            const phraseWithGaps = words.map((word, index) => 
-                hiddenIndices.includes(index) ? '________' : word
-            ).join(' ');
-            
-            const correctAnswers = hiddenIndices.map(index => words[index]);
-            
-            res.json({
-                gameType: "complete_phrase",
-                phrase: phraseWithGaps,
-                correctAnswers: correctAnswers,
-                scriptureId: randomScripture.id,
-                reference: randomScripture.reference
-            });
-            
-        } catch (error) {
-            console.error("Error en juego completePhrase:", error);
-            res.status(500).json({ error: "Error interno del servidor" });
         }
+
+        const phraseWithGaps = words.map((word, index) =>
+            hiddenIndices.includes(index) ? '________' : word
+        ).join(' ');
+
+        const correctAnswers = hiddenIndices.map(index => words[index]);
+
+        // Definir dificultad según cantidad de palabras ocultas
+        let difficulty = 'easy';
+        const ratio = correctAnswers.length / words.length;
+        if (ratio > 0.35 && ratio <= 0.5) difficulty = 'medium';
+        else if (ratio > 0.5) difficulty = 'hard';
+
+        res.json({
+            gameType: "complete_phrase",
+            phrase: phraseWithGaps,
+            correctAnswers,
+            scriptureId: randomScripture.id,
+            reference: randomScripture.reference,
+            difficulty
+        });
+
+    } catch (error) {
+        console.error("Error en juego completePhrase:", error);
+        res.status(500).json({ error: "Error interno del servidor" });
     }
+}
+
+
 
     // Juego 4: Ordena la frase
     static orderPhrase = async (req: Request, res: Response) => {

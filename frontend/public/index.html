@@ -1,86 +1,26 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎮 Dominio de la Doctrina</title>
-    <link rel="stylesheet" href="/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0/css/all.min.css">
-</head>
-<body>
-    <!-- Loading Screen -->
-    <div id="loading" class="loading-screen">
-        <div class="loader"></div>
-        <p>Cargando bendiciones...</p>
-    </div>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Seminary Games App" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Dominio de Doctrina</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <!--
+      This HTML file is a template.
+      If you open it directly in the browser, you will see an empty page.
 
-    <!-- Main App -->
-    <div id="app" class="hidden">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-                <h1>🎮 Dominio de la Doctrina</h1>
-                <div class="user-info">
-                    <span id="userName">Invitado</span>
-                    <div class="score">⭐ <span id="userScore">0</span></div>
-                </div>
-            </div>
-        </header>
+      You can add webfonts, meta tags, or analytics to this file.
+      The build step will place the bundled scripts into the <body> tag.
 
-        <!-- Game Selection -->
-        <section id="gameSelection" class="game-selection">
-            <h2>¿Qué quieres jugar?</h2>
-            <div class="game-cards">
-                <div class="game-card" data-game="choose_key_phrase">
-                    <i class="fas fa-quote-left"></i>
-                    <h3>Elige la Frase</h3>
-                    <p>Encuentra la frase clave correcta</p>
-                </div>
-                <div class="game-card" data-game="choose_reference">
-                    <i class="fas fa-book"></i>
-                    <h3>Encuentra la Referencia</h3>
-                    <p>Selecciona la referencia correcta</p>
-                </div>
-                <div class="game-card" data-game="complete_phrase">
-                    <i class="fas fa-puzzle-piece"></i>
-                    <h3>Completa la Frase</h3>
-                    <p>Llena los espacios vacíos</p>
-                </div>
-                <div class="game-card" data-game="order_phrase">
-                    <i class="fas fa-sort"></i>
-                    <h3>Ordena la Frase</h3>
-                    <p>Pon las palabras en orden</p>
-                </div>
-                <div class="game-card" data-game="identify_authority">
-                    <i class="fas fa-user"></i>
-                    <h3>Identifica al Líder</h3>
-                    <p>Reconoce a las autoridades</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Game Container -->
-        <section id="gameContainer" class="game-container hidden">
-            <div class="game-header">
-                <button id="backButton" class="back-btn">
-                    <i class="fas fa-arrow-left"></i> Volver
-                </button>
-                <h2 id="gameTitle">Juego</h2>
-                <div class="timer">⏱️ <span id="timer">30</span>s</div>
-            </div>
-            
-            <div class="game-content">
-                <!-- Aquí se cargará el juego dinámicamente -->
-            </div>
-        </section>
-
-        <!-- Audio Elements -->
-        <audio id="correctSound" src="sounds/correct.mp3" preload="auto"></audio>
-        <audio id="wrongSound" src="sounds/wrong.mp3" preload="auto"></audio>
-        <audio id="startSound" src="sounds/start.mp3" preload="auto"></audio>
-    </div>
-
-    <script type="module" src="scripts/app.ts"></script>
-</body>
+      To begin the development, run `npm start` or `yarn start`.
+      To create a production bundle, use `npm run build` or `yarn build`.
+    -->
+  </body>
 </html>

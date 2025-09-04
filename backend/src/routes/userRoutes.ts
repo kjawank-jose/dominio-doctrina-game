@@ -11,4 +11,8 @@ router.post("/register", UserController.register);
 // Obtener todos los usuarios
 router.get("/users", UserController.getAllUsers);
 
+// Adicionados 
+router.get('/me', UserController.getMe)
+router.post('/add-score', UserController.addScore)
+
 export default router;
